@@ -203,11 +203,29 @@
   }
   .chat-input-row button:hover{ background:#cf936b; }
 
+  /* Thinking placeholder (three bouncing dots) */
+  .dots{ display:inline-flex; align-items:center; gap:5px; height:18px; vertical-align:middle; }
+  .dots span{
+    width:7px; height:7px; border-radius:50%;
+    background:var(--bronze);
+    opacity:0.35;
+    animation:dotBounce 1.1s ease-in-out infinite;
+  }
+  .dots span:nth-child(2){ animation-delay:0.15s; }
+  .dots span:nth-child(3){ animation-delay:0.3s; }
+  @keyframes dotBounce{
+    0%,60%,100%{ transform:translateY(0); opacity:0.35; }
+    30%{ transform:translateY(-5px); opacity:1; }
+  }
+  .bubble.thinking{ padding:12px 16px; }
+  .thinking-label{ margin-left:8px; font-size:13px; color:var(--muted); }
+
   ::-webkit-scrollbar{ width:6px; }
   ::-webkit-scrollbar-thumb{ background:#2c3044; border-radius:4px; }
 
   @media (prefers-reduced-motion: reduce){
     .ring, .orb-wrap.speaking .orb{ animation:none !important; }
+    .dots span{ animation:none; opacity:0.7; }
   }
 
   /* Top mode tabs */
@@ -380,6 +398,26 @@ function addBubble(text, cls){
   return b;
 }
 
+// ---------- Thinking placeholder (fills the gap before the first word arrives) ----------
+const DOTS_HTML = '<span class="dots"><span></span><span></span><span></span></span>';
+let thinkingEl = null;
+
+function showThinking(){
+  clearThinking();
+  // Conversation page: a dots bubble where Tessa's reply will appear
+  thinkingEl = document.createElement('div');
+  thinkingEl.className = 'bubble pa thinking';
+  thinkingEl.innerHTML = DOTS_HTML;
+  chatLog.appendChild(thinkingEl);
+  chatLog.scrollTop = chatLog.scrollHeight;
+  // Voice page: dots under the orb
+  liveTranscript.innerHTML = DOTS_HTML + '<span class="thinking-label">Tessa is thinking</span>';
+}
+
+function clearThinking(){
+  if (thinkingEl) { thinkingEl.remove(); thinkingEl = null; }
+}
+
 function setStatus(mode){
   statusPill.className = 'status-pill' + (mode === 'live' ? ' live' : mode === 'listening' ? ' listening' : '');
   statusText.textContent = mode;
@@ -465,6 +503,7 @@ async function askPA(userText){
   conversation.push({ role: 'user', content: userText });
   if (conversation.length > 8) conversation = conversation.slice(-8);
   setStatus('live');
+  showThinking();
 
   let bubble = null;
   let reply = '';
@@ -492,8 +531,9 @@ async function askPA(userText){
       const chunk = decoder.decode(value, { stream: true });
       if (!chunk) continue;
       reply += chunk;
-      if (!bubble) bubble = addBubble('', 'pa');
+      if (!bubble) { clearThinking(); bubble = addBubble('', 'pa'); }
       bubble.textContent = reply;
+      liveTranscript.textContent = reply;
       chatLog.scrollTop = chatLog.scrollHeight;
       speakBuf += chunk;
       flushSpeech(false);
@@ -503,8 +543,10 @@ async function askPA(userText){
     reply = reply.trim();
     if (!reply) {
       reply = "Sorry Guru, something went wrong on my end. Can you say that again?";
+      clearThinking();
       if (!bubble) bubble = addBubble('', 'pa');
       bubble.textContent = reply;
+      liveTranscript.textContent = reply;
       speakSentence(reply);
     }
     conversation.push({ role: 'assistant', content: reply });
@@ -513,12 +555,15 @@ async function askPA(userText){
     console.error(err);
     conversation.pop(); // drop the unanswered user message so roles stay alternating
     if (bubble) bubble.remove();
+    clearThinking();
     const msg = "Looks like a network problem, Guru. Try again in a moment.";
     addBubble(msg, 'pa');
+    liveTranscript.textContent = msg;
     speakSentence(msg);
   } finally {
     if (currentRequest === controller) {
       currentRequest = null;
+      clearThinking();
       setStatus('idle');
     }
   }
