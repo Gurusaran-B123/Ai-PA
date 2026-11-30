@@ -1,7 +1,8 @@
-// Vercel serverless function: /api/chat
-// Keeps the OpenRouter API key on the server, forwards chat requests from the browser.
-// Uses OpenRouter's free-model auto-router so the app keeps working even as
-// specific free models rotate in/out on their platform.
+// Vercel serverless function: /api/chat  (place this file at api/chat.js)
+// Keeps the OpenRouter API key on the server and STREAMS the reply back to the
+// browser as plain text, so Tessa can start speaking before the full answer is ready.
+//
+// Optional env var: OPENROUTER_MODEL  (e.g. a specific fast model). Defaults to the free auto-router.
 
 module.exports = async function handler(req, res) {
   if (req.method !== 'POST') {
@@ -21,8 +22,13 @@ module.exports = async function handler(req, res) {
     return;
   }
 
-  // OpenRouter uses the OpenAI-compatible format: system prompt goes in the messages array.
-  const chatMessages = system ? [{ role: 'system', content: system }, ...messages] : messages;
+  // Only send the last few turns: less input = faster first token.
+  const recent = messages
+    .slice(-8)
+    .filter(m => m && (m.role === 'user' || m.role === 'assistant'))
+    .map(m => ({ role: m.role, content: String(m.content || '') }));
+
+  const chatMessages = system ? [{ role: 'system', content: system }, ...recent] : recent;
 
   try {
     const orRes = await fetch('https://openrouter.ai/api/v1/chat/completions', {
@@ -30,28 +36,63 @@ module.exports = async function handler(req, res) {
       headers: {
         'Content-Type': 'application/json',
         'Authorization': `Bearer ${apiKey}`,
-        // OpenRouter asks for these for their leaderboard/analytics; harmless to include.
         'HTTP-Referer': 'https://tessa-pa.vercel.app',
         'X-Title': 'Tessa PA'
       },
       body: JSON.stringify({
-        model: 'openrouter/free', // auto-routes to an available free model
-        max_tokens: 1000,
+        model: process.env.OPENROUTER_MODEL || 'openrouter/free',
+        max_tokens: 150,      // replies are 1-3 spoken sentences; a low cap ends generation sooner
+        temperature: 0.7,
+        stream: true,
         messages: chatMessages
       })
     });
 
-    const data = await orRes.json();
-
     if (!orRes.ok) {
-      res.status(orRes.status).json({ error: data.error?.message || 'OpenRouter API error', details: data });
+      let data = null;
+      try { data = await orRes.json(); } catch (e) { /* ignore */ }
+      res.status(orRes.status).json({ error: (data && data.error && data.error.message) || 'OpenRouter API error' });
       return;
     }
 
-    const reply = data.choices?.[0]?.message?.content || '';
-    res.status(200).json({ reply, raw: data });
+    res.writeHead(200, {
+      'Content-Type': 'text/plain; charset=utf-8',
+      'Cache-Control': 'no-cache, no-transform',
+      'X-Accel-Buffering': 'no'
+    });
+
+    const reader = orRes.body.getReader();
+    const decoder = new TextDecoder();
+    let buffer = '';
+
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      buffer += decoder.decode(value, { stream: true });
+
+      const lines = buffer.split('\n');
+      buffer = lines.pop(); // keep any incomplete line for the next chunk
+
+      for (const raw of lines) {
+        const line = raw.trim();
+        if (!line.startsWith('data:')) continue; // skips ": OPENROUTER PROCESSING" keep-alives
+        const payload = line.slice(5).trim();
+        if (payload === '[DONE]') continue;
+        try {
+          const json = JSON.parse(payload);
+          const delta = json.choices && json.choices[0] && json.choices[0].delta && json.choices[0].delta.content;
+          if (delta) res.write(delta);
+        } catch (e) { /* ignore partial/invalid JSON line */ }
+      }
+    }
+
+    res.end();
   } catch (err) {
     console.error('Chat proxy error:', err);
-    res.status(500).json({ error: 'Failed to reach OpenRouter API.' });
+    if (res.headersSent) {
+      res.end();
+    } else {
+      res.status(500).json({ error: 'Failed to reach OpenRouter API.' });
+    }
   }
-}
+};
