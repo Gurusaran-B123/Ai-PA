@@ -5,7 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Tessa — Your PA</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Noto+Sans+Tamil:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Noto+Sans+Tamil:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
   :root{
     --bg:#eff0f1;
@@ -23,12 +24,10 @@
     margin:0;
     background:linear-gradient(360deg, #1c203348, #eeeef0 );
     color:var(--text);
-    font-family:'Space Grotesk', sans-serif;
+    font-family:'Space Grotesk','Noto Sans Tamil', sans-serif;
     min-height:100vh;
     padding:24px 16px 60px;
   }
-  .tamil{ font-family:'Noto Sans Tamil','Space Grotesk',sans-serif; }
-  .mono{ font-family:'JetBrains Mono', monospace; }
 
   header{
     max-width:920px;
@@ -40,7 +39,6 @@
     flex-wrap:wrap;
   }
   header h1{
-    font: size 1.5rem;
     margin:0;
     font-weight:600;
     letter-spacing:0.2px;
@@ -71,6 +69,7 @@
   }
   .status-pill.live .status-dot{ background:var(--jade); box-shadow:0 0 8px var(--jade); }
   .status-pill.listening .status-dot{ background:var(--bronze); box-shadow:0 0 8px var(--bronze); animation:pulse 1s infinite; }
+  @keyframes pulse{ 0%,100%{ opacity:1; } 50%{ opacity:0.4; } }
 
   main{ max-width:920px; margin:0 auto; display:grid; gap:20px; }
 
@@ -204,103 +203,6 @@
   }
   .chat-input-row button:hover{ background:#cf936b; }
 
-  /* Projects panel */
-  .card{
-    background:var(--panel);
-    border:1px solid #2a2e42;
-    border-radius:20px;
-    padding:18px;
-  }
-  .card-head{
-    display:flex;
-    align-items:center;
-    justify-content:space-between;
-    margin-bottom:14px;
-  }
-  .card-head h2{
-    font-size:13px;
-    text-transform:uppercase;
-    letter-spacing:1.5px;
-    color:var(--muted);
-    margin:0;
-    font-weight:500;
-  }
-  .card-head .badge{
-    font-size:11px;
-    padding:3px 8px;
-    border-radius:8px;
-    background:var(--panel-hi);
-    color:var(--bronze);
-    border:1px solid #2c3044;
-  }
-
-  .proj-form{
-    display:grid;
-    grid-template-columns:1fr 1fr auto;
-    gap:8px;
-    margin-bottom:14px;
-  }
-  @media (max-width:640px){ .proj-form{ grid-template-columns:1fr; } }
-  .proj-form input{
-    background:var(--panel-hi);
-    border:1px solid #2c3044;
-    border-radius:8px;
-    padding:9px 10px;
-    color:var(--text);
-    font-family:inherit;
-    font-size:13px;
-  }
-  .proj-form button{
-    background:transparent;
-    border:1px solid var(--bronze-dim);
-    color:var(--bronze);
-    border-radius:8px;
-    padding:0 16px;
-    cursor:pointer;
-    font-size:13px;
-    font-family:inherit;
-  }
-  .proj-form button:hover{ background:rgba(192,133,82,0.1); }
-
-  .proj-row{
-    display:flex;
-    justify-content:space-between;
-    align-items:center;
-    gap:10px;
-    padding:10px 4px;
-    border-bottom:1px solid #262a3a;
-    font-size:13px;
-  }
-  .proj-row:last-child{ border-bottom:none; }
-  .proj-row .info{ display:flex; flex-direction:column; gap:2px; min-width:0; }
-  .proj-row .pname{ color:var(--text); font-weight:500; }
-  .proj-row .plink{
-    color:var(--jade);
-    font-size:12px;
-    text-decoration:none;
-    overflow:hidden;
-    text-overflow:ellipsis;
-    white-space:nowrap;
-    max-width:260px;
-  }
-  .proj-row .plink:hover{ text-decoration:underline; }
-  .proj-actions{ display:flex; gap:6px; flex-shrink:0; }
-  .proj-actions button{
-    background:var(--panel-hi);
-    border:1px solid #2c3044;
-    color:var(--muted);
-    border-radius:7px;
-    padding:5px 10px;
-    font-size:12px;
-    cursor:pointer;
-    font-family:inherit;
-  }
-  .proj-actions button.discuss{ color:var(--bronze); border-color:var(--bronze-dim); }
-  .proj-actions button.discuss:hover{ background:rgba(192,133,82,0.1); }
-  .proj-actions button.remove:hover{ color:var(--danger); border-color:var(--danger); }
-
-  .empty{ color:var(--muted); font-size:13px; padding:8px 4px; }
-
   ::-webkit-scrollbar{ width:6px; }
   ::-webkit-scrollbar-thumb{ background:#2c3044; border-radius:4px; }
 
@@ -414,25 +316,12 @@
   <section class="chat-panel view-section" id="viewConvo">
     <h2>Conversation</h2>
     <div class="chat-log" id="chatLog">
-      <div class="bubble system">Tessa is here. Ask about a project, drop a live link to discuss, or just talk.</div>
+      <div class="bubble system">Tessa is here. Ask anything or just talk.</div>
     </div>
     <div class="chat-input-row">
       <input type="text" id="textInput" placeholder="Type here..." />
       <button id="sendBtn">Send</button>
     </div>
-  </section>
-
-  <section class="card">
-    <div class="card-head">
-      <h2>Projects</h2>
-      <span class="badge" id="projBadge">admin</span>
-    </div>
-    <div class="proj-form">
-      <input type="text" id="projName" placeholder="Project name" />
-      <input type="text" id="projLink" placeholder="Live link (https://...)" />
-      <button id="projAdd">Add</button>
-    </div>
-    <div id="projList"><div class="empty">Add a project with its live link — then hit Discuss to talk it through with Tessa.</div></div>
   </section>
 </main>
 
@@ -444,17 +333,11 @@ const viewVoice = document.getElementById('viewVoice');
 const viewConvo = document.getElementById('viewConvo');
 
 function showView(view){
-  if (view === 'voice') {
-    viewVoice.classList.add('visible');
-    viewConvo.classList.remove('visible');
-    tabVoice.classList.add('active');
-    tabConvo.classList.remove('active');
-  } else {
-    viewConvo.classList.add('visible');
-    viewVoice.classList.remove('visible');
-    tabConvo.classList.add('active');
-    tabVoice.classList.remove('active');
-  }
+  const voice = view === 'voice';
+  viewVoice.classList.toggle('visible', voice);
+  viewConvo.classList.toggle('visible', !voice);
+  tabVoice.classList.toggle('active', voice);
+  tabConvo.classList.toggle('active', !voice);
 }
 tabVoice.addEventListener('click', () => showView('voice'));
 tabConvo.addEventListener('click', () => showView('conversation'));
@@ -466,7 +349,7 @@ muteBtn.addEventListener('click', () => {
   isMuted = !isMuted;
   muteBtn.classList.toggle('muted', isMuted);
   muteBtn.setAttribute('aria-label', isMuted ? "Unmute Tessa's voice" : "Mute Tessa's voice");
-  if (isMuted && window.speechSynthesis) window.speechSynthesis.cancel();
+  if (isMuted) stopSpeaking();
 });
 
 // ---------- State ----------
@@ -477,15 +360,15 @@ const statusText = document.getElementById('statusText');
 const orbWrap = document.getElementById('orbWrap');
 const orbBtn = document.getElementById('orbBtn');
 
-let projects = []; // {name, link}
-let conversation = []; // {role, content} for Claude context
+let conversation = []; // {role, content}
+let currentRequest = null; // AbortController for the in-flight reply
 
-const SYSTEM_PROMPT = "You are Tessa, a warm, upbeat personal assistant (PA) for a developer who is an admin on his own projects. " +
+const SYSTEM_PROMPT = "You are Tessa, a warm, upbeat personal assistant (PA) for a developer named Guru. " +
   "You always address the user as 'Guru' and speak like a close, casual friend — never robotic or overly formal. " +
   "Default language: always reply in English. Only switch to speaking in Tamil if Guru explicitly asks you to speak in Tamil (e.g. 'speak in Tamil', 'tamil la pesu'), or if he writes his message in Tamil script — in that case reply in Tamil for that turn, then return to English once he goes back to English. " +
   "Never use emojis, under any circumstance. " +
-  "Keep replies short and conversational (1-3 sentences), spoken-friendly, no markdown, no asterisks, no bullet lists. " +
-  "You help Guru think through his projects (he'll sometimes share a live link and project name — discuss what it might involve, ask good questions, give encouragement and practical suggestions), and you're also happy to chat about anything else on his mind.";
+  "Keep replies very short and conversational (1-2 sentences), spoken-friendly, no markdown, no asterisks, no bullet lists. " +
+  "Get straight to the point. You're happy to help Guru think things through, give practical suggestions, or just chat about anything on his mind.";
 
 // ---------- Chat rendering ----------
 function addBubble(text, cls){
@@ -494,6 +377,7 @@ function addBubble(text, cls){
   b.textContent = text;
   chatLog.appendChild(b);
   chatLog.scrollTop = chatLog.scrollHeight;
+  return b;
 }
 
 function setStatus(mode){
@@ -501,32 +385,142 @@ function setStatus(mode){
   statusText.textContent = mode;
 }
 
-// ---------- Claude API call ----------
+// ---------- Voice: Speech Synthesis (sentence by sentence) ----------
+const synth = window.speechSynthesis || null;
+let cachedVoice = null;
+let speakBuf = '';
+
+function pickFemaleVoice(voices){
+  const femaleHints = ['female', 'woman', 'zira', 'samantha', 'victoria', 'susan', 'karen', 'moira', 'tessa', 'veena', 'lekha', 'raveena'];
+  const isFemale = (v) => femaleHints.some(h => v.name.toLowerCase().includes(h));
+  const isEnglish = (v) => v.lang && v.lang.toLowerCase().startsWith('en');
+
+  let v = voices.find(v => v.lang && v.lang.toLowerCase().startsWith('en-in') && isFemale(v));
+  if (v) return v;
+  v = voices.find(v => isEnglish(v) && isFemale(v));
+  if (v) return v;
+  v = voices.find(v => v.lang && v.lang.toLowerCase().startsWith('en-in'));
+  if (v) return v;
+  return voices.find(v => isEnglish(v)) || voices[0] || null;
+}
+
+function getVoice(){
+  if (cachedVoice) return cachedVoice;
+  if (!synth) return null;
+  const voices = synth.getVoices();
+  if (voices.length) cachedVoice = pickFemaleVoice(voices);
+  return cachedVoice;
+}
+
+if (synth) {
+  synth.onvoiceschanged = () => { cachedVoice = null; getVoice(); };
+  getVoice();
+}
+
+function stopSpeaking(){
+  speakBuf = '';
+  if (synth) synth.cancel();
+  orbWrap.classList.remove('speaking');
+}
+
+function speakSentence(text){
+  if (isMuted || !synth) return;
+  const clean = text.replace(/[*_#`]/g, '').trim();
+  if (!clean) return;
+  const utter = new SpeechSynthesisUtterance(clean);
+  const v = getVoice();
+  if (v) { utter.voice = v; utter.lang = v.lang; }
+  else { utter.lang = 'en-IN'; }
+  utter.pitch = 1.1;
+  utter.rate = 1.05;
+  utter.onstart = () => orbWrap.classList.add('speaking');
+  utter.onend = utter.onerror = () => {
+    if (!synth.speaking && !synth.pending) orbWrap.classList.remove('speaking');
+  };
+  synth.speak(utter);
+}
+
+// Speak every complete sentence in the buffer; keep the unfinished tail.
+function flushSpeech(final){
+  const re = /^([\s\S]*?[.!?।]["')\]]?)(\s+)/;
+  let m;
+  while ((m = speakBuf.match(re))) {
+    speakSentence(m[1]);
+    speakBuf = speakBuf.slice(m[0].length);
+  }
+  if (final) {
+    if (speakBuf.trim()) speakSentence(speakBuf);
+    speakBuf = '';
+  }
+}
+
+// ---------- Reply request (streamed) ----------
 async function askPA(userText){
+  if (currentRequest) currentRequest.abort();
+  stopSpeaking();
+
+  const controller = new AbortController();
+  currentRequest = controller;
+
   conversation.push({ role: 'user', content: userText });
+  if (conversation.length > 8) conversation = conversation.slice(-8);
   setStatus('live');
+
+  let bubble = null;
+  let reply = '';
+
   try {
     const response = await fetch("/api/chat", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        system: SYSTEM_PROMPT,
-        messages: conversation
-      })
+      body: JSON.stringify({ system: SYSTEM_PROMPT, messages: conversation }),
+      signal: controller.signal
     });
-    const data = await response.json();
+
     if (!response.ok) {
-      throw new Error(data.error || 'Server error');
+      let msg = 'Server error';
+      try { msg = (await response.json()).error || msg; } catch (e) {}
+      throw new Error(msg);
     }
-    const reply = (data.reply || '').trim() || "Sorry Guru, something went wrong on my end. Can you say that again?";
+
+    const reader = response.body.getReader();
+    const decoder = new TextDecoder();
+
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      const chunk = decoder.decode(value, { stream: true });
+      if (!chunk) continue;
+      reply += chunk;
+      if (!bubble) bubble = addBubble('', 'pa');
+      bubble.textContent = reply;
+      chatLog.scrollTop = chatLog.scrollHeight;
+      speakBuf += chunk;
+      flushSpeech(false);
+    }
+    flushSpeech(true);
+
+    reply = reply.trim();
+    if (!reply) {
+      reply = "Sorry Guru, something went wrong on my end. Can you say that again?";
+      if (!bubble) bubble = addBubble('', 'pa');
+      bubble.textContent = reply;
+      speakSentence(reply);
+    }
     conversation.push({ role: 'assistant', content: reply });
-    addBubble(reply, 'pa');
-    speak(reply);
   } catch (err) {
+    if (err.name === 'AbortError') return; // a newer message replaced this one
     console.error(err);
-    addBubble("Looks like a network problem, Guru. Try again in a moment.", 'pa');
+    conversation.pop(); // drop the unanswered user message so roles stay alternating
+    if (bubble) bubble.remove();
+    const msg = "Looks like a network problem, Guru. Try again in a moment.";
+    addBubble(msg, 'pa');
+    speakSentence(msg);
   } finally {
-    setStatus('idle');
+    if (currentRequest === controller) {
+      currentRequest = null;
+      setStatus('idle');
+    }
   }
 }
 
@@ -554,9 +548,11 @@ if (SR) {
   recognition.lang = 'en-IN';
   recognition.interimResults = true;
   recognition.continuous = false;
+  recognition.maxAlternatives = 1;
 
   recognition.onstart = () => {
     listening = true;
+    stopSpeaking(); // don't talk over the user
     orbWrap.classList.add('active');
     setStatus('listening');
     liveTranscript.textContent = 'Listening...';
@@ -586,7 +582,7 @@ if (SR) {
   recognition.onend = () => {
     listening = false;
     orbWrap.classList.remove('active');
-    setStatus('idle');
+    if (!currentRequest) setStatus('idle');
   };
 } else {
   liveTranscript.textContent = 'This browser doesn\'t support voice input. Try Chrome, or type below.';
@@ -600,103 +596,6 @@ orbBtn.addEventListener('click', () => {
     try { recognition.start(); } catch (e) { /* already started */ }
   }
 });
-
-// ---------- Voice: Speech Synthesis (female, English voice) ----------
-function pickFemaleVoice(voices){
-  // Prefer an Indian-English female voice, then any English female voice, then any English voice, then default.
-  const femaleHints = ['female', 'woman', 'zira', 'samantha', 'victoria', 'susan', 'karen', 'moira', 'tessa', 'veena', 'lekha', 'raveena'];
-  const isFemale = (v) => femaleHints.some(h => v.name.toLowerCase().includes(h));
-  const isEnglish = (v) => v.lang && v.lang.toLowerCase().startsWith('en');
-
-  let v = voices.find(v => v.lang && v.lang.toLowerCase().startsWith('en-in') && isFemale(v));
-  if (v) return v;
-  v = voices.find(v => isEnglish(v) && isFemale(v));
-  if (v) return v;
-  v = voices.find(v => v.lang && v.lang.toLowerCase().startsWith('en-in'));
-  if (v) return v;
-  return voices.find(v => isEnglish(v)) || voices[0] || null;
-}
-
-function speak(text){
-  if (isMuted) return;
-  if (!window.speechSynthesis) return;
-  window.speechSynthesis.cancel();
-  const utter = new SpeechSynthesisUtterance(text);
-  const voices = window.speechSynthesis.getVoices();
-  const chosen = pickFemaleVoice(voices);
-  if (chosen) { utter.voice = chosen; utter.lang = chosen.lang; }
-  else { utter.lang = 'en-IN'; }
-  utter.pitch = 1.1;
-  utter.rate = 1;
-  orbWrap.classList.add('speaking');
-  utter.onend = () => orbWrap.classList.remove('speaking');
-  window.speechSynthesis.speak(utter);
-}
-
-if (window.speechSynthesis) {
-  window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
-}
-
-// ---------- Projects panel ----------
-document.getElementById('projAdd').addEventListener('click', addProject);
-
-function addProject(){
-  const nameInput = document.getElementById('projName');
-  const linkInput = document.getElementById('projLink');
-  const name = nameInput.value.trim();
-  let link = linkInput.value.trim();
-  if (!name || !link) return;
-  if (!/^https?:\/\//i.test(link)) link = 'https://' + link;
-  projects.push({ name, link });
-  nameInput.value = '';
-  linkInput.value = '';
-  renderProjects();
-}
-
-function removeProject(idx){
-  projects.splice(idx, 1);
-  renderProjects();
-}
-
-function discussProject(idx){
-  const p = projects[idx];
-  const msg = `Guru here — let's talk about my project "${p.name}". Live link: ${p.link}`;
-  addBubble(msg, 'user');
-  askPA(msg);
-}
-
-function renderProjects(){
-  const listEl = document.getElementById('projList');
-  if (!projects.length) {
-    listEl.innerHTML = '<div class="empty">Add a project with its live link — then hit Discuss to talk it through with Tessa.</div>';
-    return;
-  }
-  listEl.innerHTML = '';
-  projects.forEach((p, idx) => {
-    const row = document.createElement('div');
-    row.className = 'proj-row';
-    row.innerHTML = `
-      <div class="info">
-        <span class="pname">${escapeHtml(p.name)}</span>
-        <a class="plink" href="${escapeHtml(p.link)}" target="_blank" rel="noopener">${escapeHtml(p.link)}</a>
-      </div>
-      <div class="proj-actions">
-        <button class="discuss" data-idx="${idx}">Discuss</button>
-        <button class="remove" data-idx="${idx}">Remove</button>
-      </div>`;
-    listEl.appendChild(row);
-  });
-  listEl.querySelectorAll('.discuss').forEach(btn => {
-    btn.addEventListener('click', () => discussProject(parseInt(btn.dataset.idx, 10)));
-  });
-  listEl.querySelectorAll('.remove').forEach(btn => {
-    btn.addEventListener('click', () => removeProject(parseInt(btn.dataset.idx, 10)));
-  });
-}
-
-function escapeHtml(s){
-  return s.replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
-}
 </script>
 </body>
 </html>
